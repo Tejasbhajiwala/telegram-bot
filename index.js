@@ -5,25 +5,33 @@ const app = express();
 app.use(express.json());
 
 const token = process.env.BOT_TOKEN;
-const TELEGRAM_API = `https://api.telegram.org/bot${token}`;
 
 app.post("/", async (req, res) => {
   try {
+
+    console.log("Update received");
+
     const message = req.body.message;
 
     if (message && !message.from.is_bot) {
+
       const chatId = message.chat.id;
       const text = message.text || "";
 
-      await axios.post(`${TELEGRAM_API}/sendMessage`, {
-        chat_id: chatId,
-        text: `Reply: ${text}`
-      });
+      await axios.post(
+        `https://api.telegram.org/bot${token}/sendMessage`,
+        {
+          chat_id: chatId,
+          text: `Reply: ${text}`
+        }
+      );
     }
 
-    res.sendStatus(200);
+    res.status(200).send("OK");
+
   } catch (err) {
-    res.sendStatus(200);
+    console.error("Error:", err.message);
+    res.status(200).send("OK");
   }
 });
 
@@ -31,5 +39,7 @@ app.get("/", (req, res) => {
   res.send("Bot is running 🚀");
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT);
+const PORT = process.env.PORT;
+app.listen(PORT, () => {
+  console.log(`Server started on port ${PORT}`);
+});
