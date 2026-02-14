@@ -6,6 +6,11 @@ app.use(express.json());
 
 const token = process.env.BOT_TOKEN;
 
+app.use((req, res, next) => {
+  console.log("Incoming request:", req.method, req.url);
+  next();
+});
+
 app.post("/", async (req, res) => {
   try {
 
@@ -43,3 +48,4 @@ const PORT = process.env.PORT;
 app.listen(PORT, () => {
   console.log(`Server started on port ${PORT}`);
 });
+
